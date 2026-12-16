@@ -23,4 +23,5 @@ Contributions, bug reports, and device trees for additional Samsung models are a
 Credits & Acknowledgments
 
 • The original iDroid Project team for laying the foundation.
+
 • All contributors and testers keeping Samsung devices alive.
