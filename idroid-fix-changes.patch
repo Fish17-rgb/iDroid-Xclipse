@@ -1,0 +1,784 @@
+diff --git a/app/AndroidManifest.xml b/app/AndroidManifest.xml
+index 11ca41b..dda8f0c 100644
+--- a/app/AndroidManifest.xml
++++ b/app/AndroidManifest.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+-    package="dev.idroid.panel">
++    package="dev.idroid.panel.fix">
+     <!-- No versionCode or versionName here: scripts/build-apk.sh takes them from git. -->
+ 
+     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="37" />
+@@ -31,15 +31,15 @@
+     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+ 
+     <application
+-        android:name=".IdroidApp"
+-        android:label="iDroid"
++        android:name="dev.idroid.panel.IdroidApp"
++        android:label="@string/app_name"
+         android:icon="@mipmap/ic_launcher"
+         android:allowBackup="false"
+         android:extractNativeLibs="true"
+         android:enableOnBackInvokedCallback="true"
+         android:theme="@style/Panel">
+         <activity
+-            android:name=".MainActivity"
++            android:name="dev.idroid.panel.MainActivity"
+             android:exported="true"
+             android:screenOrientation="unspecified"
+             android:launchMode="singleTop"
+@@ -56,40 +56,40 @@
+         <!-- The settings, in a task of their own: opening them from the launcher's shortcut
+              (which clears the task it starts in) leaves iOS's task as it is. -->
+         <activity
+-            android:name=".SettingsActivity"
++            android:name="dev.idroid.panel.SettingsActivity"
+             android:exported="false"
+             android:label="@string/settings_title"
+             android:theme="@style/Theme.Idroid"
+-            android:taskAffinity="dev.idroid.panel.settings"
++            android:taskAffinity="dev.idroid.panel.fix.settings"
+             android:screenOrientation="portrait" />
+         <activity
+-            android:name=".SetupActivity"
++            android:name="dev.idroid.panel.SetupActivity"
+             android:exported="false"
+             android:theme="@style/Theme.Idroid"
+             android:screenOrientation="portrait" />
+         <!-- The logs' archives, to the app they are shared with (LogShare). -->
+         <provider
+-            android:name=".LogProvider"
+-            android:authorities="dev.idroid.panel.logs"
++            android:name="dev.idroid.panel.LogProvider"
++            android:authorities="dev.idroid.panel.fix.logs"
+             android:exported="false"
+             android:grantUriPermissions="true" />
+         <!-- iOS kept running while the app is elsewhere (BackgroundService). -->
+         <service
+-            android:name=".BackgroundService"
++            android:name="dev.idroid.panel.BackgroundService"
+             android:exported="false"
+             android:foregroundServiceType="specialUse">
+             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                 android:value="Keep the user-started guest OS running while its display is in the background, until shutdown." />
+         </service>
+         <service
+-            android:name=".DownloadService"
++            android:name="dev.idroid.panel.DownloadService"
+             android:exported="false"
+             android:foregroundServiceType="dataSync" />
+         <!-- IPA files shared to iDroid or opened with it: installed in iOS (Installer).
+              File managers give IPA files whatever type they like; these are the ones seen,
+              and the activity looks at the name (Installer at the contents). -->
+         <activity
+-            android:name=".InstallActivity"
++            android:name="dev.idroid.panel.InstallActivity"
+             android:exported="true"
+             android:label="@string/ipa_target"
+             android:theme="@android:style/Theme.Translucent.NoTitleBar"
+@@ -122,7 +122,7 @@
+         </activity>
+         <!-- Files shared to On My iPhone in iOS's Files app (SendActivity). -->
+         <activity
+-            android:name=".SendActivity"
++            android:name="dev.idroid.panel.SendActivity"
+             android:exported="true"
+             android:label="@string/send_target"
+             android:theme="@android:style/Theme.Translucent.NoTitleBar"
+@@ -139,13 +139,13 @@
+         </activity>
+         <!-- iOS's files in Android's Files app and file pickers (IosFiles). -->
+         <provider
+-            android:name=".IosFiles"
+-            android:authorities="dev.idroid.panel.files"
++            android:name="dev.idroid.panel.IosFiles"
++            android:authorities="dev.idroid.panel.fix.files"
+             android:exported="true"
+             android:grantUriPermissions="true"
+             android:permission="android.permission.MANAGE_DOCUMENTS">
+             <intent-filter>
+-                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
++                <action android:name="android.intent.action.DOCUMENTS_PROVIDER" />
+             </intent-filter>
+         </provider>
+     </application>
+diff --git a/app/res/drawable/ic_launcher_foreground.xml b/app/res/drawable/ic_launcher_foreground.xml
+index 5a3cf4b..3613f35 100644
+--- a/app/res/drawable/ic_launcher_foreground.xml
++++ b/app/res/drawable/ic_launcher_foreground.xml
+@@ -1,24 +1,13 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- Written by tools/gen_logo.py: the picture the boot animation ends on, in its colours. -->
++<!-- Pure X launcher icon for iDroid Fix. -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+     android:width="108dp"
+     android:height="108dp"
+     android:viewportWidth="108"
+     android:viewportHeight="108">
+-    <group
+-        android:translateX="54"
+-        android:translateY="63.12"
+-        android:scaleX="0.24"
+-        android:scaleY="0.24">
+-        <path android:strokeColor="#3DDC84" android:strokeWidth="8.4" android:strokeLineCap="round" android:pathData="M-40,-119L-56.4,-149.9M40,-119L56.4,-149.9" />
+-        <path android:fillColor="#3DDC84" android:pathData="M-84,-52A84,84 0 0 1 84,-52Z" />
+-        <path android:fillColor="#F5F5F7" android:pathData="M-45.8,-90A8.8,8.8 0 1 0 -28.2,-90A8.8,8.8 0 1 0 -45.8,-90ZM28.2,-90A8.8,8.8 0 1 0 45.8,-90A8.8,8.8 0 1 0 28.2,-90Z" />
+-        <path android:fillColor="#3DDC84" android:pathData="M-84,-44L84,-44L84,40A34,34 0 0 1 50,74L-50,74A34,34 0 0 1 -84,40Z" />
+-        <path android:fillColor="#3DDC84" android:pathData="M-116,-32A12,12 0 0 1 -92,-32L-92,28A12,12 0 0 1 -116,28ZM92,-32A12,12 0 0 1 116,-32L116,28A12,12 0 0 1 92,28Z" />
+-        <group android:translateX="0" android:translateY="22" android:scaleX="0.47" android:scaleY="0.47">
+-            <path android:fillColor="#F5F5F7" android:pathData="M0,-58C14,-58 22,-84 48,-84C80,-84 100,-52 100,-10C100,38 72,96 40,96C26,96 14,88 0,88C-14,88 -26,96 -40,96C-64.58,96 -86.79,61.79 -95.78,24.17A38,38 0 0 0 -96.08,-40.36C-88.78,-66.48 -71.68,-84 -48,-84C-22,-84 -14,-58 0,-58Z" />
+-            <path android:fillColor="#F5F5F7" android:pathData="M-4,-52C-5,-80 -11,-98 -21,-110L-10,-117C0,-100 5,-80 5,-52Z" />
+-            <path android:fillColor="#F5F5F7" android:pathData="M-1,-86C8,-106 32,-117 50,-113C43,-96 23,-80 -1,-86Z" />
+-        </group>
+-    </group>
++    <path
++        android:strokeColor="#FFFFFF"
++        android:strokeWidth="10"
++        android:strokeLineCap="round"
++        android:pathData="M32,32L76,76M76,32L32,76" />
+ </vector>
+diff --git a/app/res/drawable/ic_launcher_monochrome.xml b/app/res/drawable/ic_launcher_monochrome.xml
+index b148614..f3fcd8b 100644
+--- a/app/res/drawable/ic_launcher_monochrome.xml
++++ b/app/res/drawable/ic_launcher_monochrome.xml
+@@ -1,18 +1,13 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<!-- Written by tools/gen_logo.py: the picture the boot animation ends on, in one colour. -->
++<!-- Pure X monochrome launcher icon for iDroid Fix. -->
+ <vector xmlns:android="http://schemas.android.com/apk/res/android"
+     android:width="108dp"
+     android:height="108dp"
+     android:viewportWidth="108"
+     android:viewportHeight="108">
+-    <group
+-        android:translateX="54"
+-        android:translateY="63.12"
+-        android:scaleX="0.24"
+-        android:scaleY="0.24">
+-        <path android:strokeColor="#F5F5F7" android:strokeWidth="8.4" android:strokeLineCap="round" android:pathData="M-40,-119L-56.4,-149.9M40,-119L56.4,-149.9" />
+-        <path android:fillColor="#F5F5F7" android:fillType="evenOdd" android:pathData="M-84,-52A84,84 0 0 1 84,-52ZM-45.8,-90A8.8,8.8 0 1 0 -28.2,-90A8.8,8.8 0 1 0 -45.8,-90ZM28.2,-90A8.8,8.8 0 1 0 45.8,-90A8.8,8.8 0 1 0 28.2,-90Z" />
+-        <path android:fillColor="#F5F5F7" android:pathData="M-116,-32A12,12 0 0 1 -92,-32L-92,28A12,12 0 0 1 -116,28ZM92,-32A12,12 0 0 1 116,-32L116,28A12,12 0 0 1 92,28Z" />
+-        <path android:fillColor="#F5F5F7" android:fillType="evenOdd" android:pathData="M-84,-44L84,-44L84,40A34,34 0 0 1 50,74L-50,74A34,34 0 0 1 -84,40ZM0,-5.26C6.58,-5.26 10.34,-17.48 22.56,-17.48C37.6,-17.48 47,-2.44 47,17.3C47,39.86 33.84,67.12 18.8,67.12C12.22,67.12 6.58,63.36 0,63.36C-6.58,63.36 -12.22,67.12 -18.8,67.12C-30.35,67.12 -40.79,51.04 -45.02,33.36A17.86,17.86 0 0 0 -45.16,3.03C-41.73,-9.25 -33.69,-17.48 -22.56,-17.48C-10.34,-17.48 -6.58,-5.26 0,-5.26ZM-1.88,-2.44C-2.35,-15.6 -5.17,-24.06 -9.87,-29.7L-4.7,-32.99C0,-25 2.35,-15.6 2.35,-2.44ZM-0.47,-18.42C3.76,-27.82 15.04,-32.99 23.5,-31.11C20.21,-23.12 10.81,-15.6 -0.47,-18.42Z" />
+-    </group>
++    <path
++        android:strokeColor="#FFFFFF"
++        android:strokeWidth="10"
++        android:strokeLineCap="round"
++        android:pathData="M32,32L76,76M76,32L32,76" />
+ </vector>
+diff --git a/app/res/values/phone_display.xml b/app/res/values/phone_display.xml
+index 5787563..e0756bb 100644
+--- a/app/res/values/phone_display.xml
++++ b/app/res/values/phone_display.xml
+@@ -8,6 +8,7 @@
+     <string name="phone_pixel_perfect">Pixel-perfect display</string>
+     <string name="phone_pixel_perfect_detail">Centers the iPhone display at 1:1 with black bars when it fits. Scales it down to fit smaller windows.</string>
+     <string name="phone_points">%1$d pt wide · fewer points enlarge the interface</string>
++    <string name="phone_points_native">%1$d pt wide · matches this screen\'s resolution at 3×</string>
+     <string name="phone_next_boot">Saved. Force stop iDroid in Android app settings and reopen it to apply. Default is 390 pt at 3×.</string>
+     <string name="phone_quality_auto">Auto · 2× with Android Battery Saver at boot, otherwise 3×</string>
+ </resources>
+diff --git a/app/res/values/strings.xml b/app/res/values/strings.xml
+index 007925a..afa3be5 100644
+--- a/app/res/values/strings.xml
++++ b/app/res/values/strings.xml
+@@ -1,5 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
++    <string name="app_name">iDroid Fix</string>
+     <!-- The panel, while iOS is not on it yet. -->
+     <string name="status_first_boot">Starting iOS for the first time</string>
+     <string name="status_first_boot_detail">This takes about a minute. Later starts are faster.</string>
+diff --git a/app/res/xml/shortcuts.xml b/app/res/xml/shortcuts.xml
+index 64819a3..3b5c510 100644
+--- a/app/res/xml/shortcuts.xml
++++ b/app/res/xml/shortcuts.xml
+@@ -9,7 +9,7 @@
+         android:shortcutLongLabel="@string/settings_title">
+         <intent
+             android:action="android.intent.action.VIEW"
+-            android:targetPackage="dev.idroid.panel"
++            android:targetPackage="dev.idroid.panel.fix"
+             android:targetClass="dev.idroid.panel.SettingsActivity" />
+     </shortcut>
+ </shortcuts>
+diff --git a/app/src/dev/idroid/panel/DownloadService.java b/app/src/dev/idroid/panel/DownloadService.java
+index d4d2d56..d73a81a 100644
+--- a/app/src/dev/idroid/panel/DownloadService.java
++++ b/app/src/dev/idroid/panel/DownloadService.java
+@@ -29,8 +29,8 @@ import java.io.IOException;
+  * screen is off: they take a while.
+  */
+ public final class DownloadService extends Service {
+-    static final String START = "dev.idroid.panel.download.START", PAUSE = "dev.idroid.panel.download.PAUSE";
+-    private static final String CLEAN = "dev.idroid.panel.download.CLEAN";
++    static final String START = "dev.idroid.panel.fix.download.START", PAUSE = "dev.idroid.panel.fix.download.PAUSE";
++    private static final String CLEAN = "dev.idroid.panel.fix.download.CLEAN";
+     private static final String CHANNEL = "download";
+     private static final int NOTIFICATION = 1;
+ 
+diff --git a/app/src/dev/idroid/panel/Gpu.java b/app/src/dev/idroid/panel/Gpu.java
+index 076ddbc..7a637fd 100644
+--- a/app/src/dev/idroid/panel/Gpu.java
++++ b/app/src/dev/idroid/panel/Gpu.java
+@@ -31,7 +31,7 @@ import java.util.List;
+ final class Gpu {
+     private static final String TAG = "iDroid";
+     /** The host's socket, in the abstract namespace: this app's processes alone may connect. */
+-    private static final String SOCKET = "@dev.idroid.panel.gpu";
++    private static final String SOCKET = "@dev.idroid.panel.fix.gpu";
+     /** The Metal bundle: the phone's, the watch's, and macOS's (Contents/MacOS layout). */
+     private static final String BUNDLE = "assets/gpu/reims-graphics.bundle/";
+     private static final String WATCH_BUNDLE = "assets/gpu-watch/reims-graphics.bundle/";
+diff --git a/app/src/dev/idroid/panel/GuestQuickActions.java b/app/src/dev/idroid/panel/GuestQuickActions.java
+index 7cd5149..ba1848a 100644
+--- a/app/src/dev/idroid/panel/GuestQuickActions.java
++++ b/app/src/dev/idroid/panel/GuestQuickActions.java
+@@ -27,7 +27,7 @@ import android.widget.Toast;
+ 
+ /** Guest actions shared by the settings entry and the optional panel button. */
+ final class GuestQuickActions {
+-    static final String ACTION = "dev.idroid.panel.GUEST_QUICK_ACTIONS";
++    static final String ACTION = "dev.idroid.panel.fix.GUEST_QUICK_ACTIONS";
+     private final MainActivity activity;
+     private final PanelView panel;
+     private final Ui ui;
+diff --git a/app/src/dev/idroid/panel/Installer.java b/app/src/dev/idroid/panel/Installer.java
+index 3925b76..c376c56 100644
+--- a/app/src/dev/idroid/panel/Installer.java
++++ b/app/src/dev/idroid/panel/Installer.java
+@@ -45,7 +45,7 @@ import java.util.zip.ZipInputStream;
+  */
+ final class Installer {
+     private static final String TAG = "iDroid";
+-    static final String ACTION = "dev.idroid.panel.INSTALL";
++    static final String ACTION = "dev.idroid.panel.fix.INSTALL";
+     private static final ExecutorService worker = Executors.newSingleThreadExecutor();
+ 
+     /** The worker's tasks queued or under way (busy). */
+diff --git a/app/src/dev/idroid/panel/IosFiles.java b/app/src/dev/idroid/panel/IosFiles.java
+index 1bf3b51..4104e53 100644
+--- a/app/src/dev/idroid/panel/IosFiles.java
++++ b/app/src/dev/idroid/panel/IosFiles.java
+@@ -45,7 +45,7 @@ import java.util.Locale;
+  */
+ public final class IosFiles extends DocumentsProvider {
+     private static final String TAG = "iDroid";
+-    static final String AUTHORITY = "dev.idroid.panel.files";
++    static final String AUTHORITY = "dev.idroid.panel.fix.files";
+ 
+     private static final String FILES = "files", MOBILE = "mobile";
+     // Root ids: DEVICE.KIND, as "phone.files"; document ids: ROOT:PATH, as "phone.files:Notes/a.txt".
+diff --git a/app/src/dev/idroid/panel/LogProvider.java b/app/src/dev/idroid/panel/LogProvider.java
+index 965acc5..9f74367 100644
+--- a/app/src/dev/idroid/panel/LogProvider.java
++++ b/app/src/dev/idroid/panel/LogProvider.java
+@@ -19,7 +19,7 @@ import java.io.FileNotFoundException;
+  * read-only, to an app the share's intent grants the one it names. Not exported.
+  */
+ public final class LogProvider extends ContentProvider {
+-    static final String AUTHORITY = "dev.idroid.panel.logs";
++    static final String AUTHORITY = "dev.idroid.panel.fix.logs";
+ 
+     static File dir(Context c) {
+         return new File(c.getCacheDir(), "logs");
+diff --git a/app/src/dev/idroid/panel/MacDesktop.java b/app/src/dev/idroid/panel/MacDesktop.java
+index 0f86d48..d96c5d8 100644
+--- a/app/src/dev/idroid/panel/MacDesktop.java
++++ b/app/src/dev/idroid/panel/MacDesktop.java
+@@ -14,7 +14,7 @@ final class MacDesktop {
+     static final int MIN_HEIGHT = 480, MAX_HEIGHT = 2560;
+     static final int DEFAULT_WIDTH = 1920, DEFAULT_HEIGHT = 1080, DEFAULT_DPI = 160;
+     static final String VIDEO_BIT_RATE = "24M";
+-    static final String PACKAGE_ID = "dev.idroid.panel";
++    static final String PACKAGE_ID = "dev.idroid.panel.fix";
+     static final String SCRCPY_RELEASES_URL = "https://github.com/Genymobile/scrcpy/releases";
+ 
+     private MacDesktop() { }
+diff --git a/app/src/dev/idroid/panel/MainActivity.java b/app/src/dev/idroid/panel/MainActivity.java
+index 373efde..05cf7bb 100644
+--- a/app/src/dev/idroid/panel/MainActivity.java
++++ b/app/src/dev/idroid/panel/MainActivity.java
+@@ -23,7 +23,7 @@ import android.window.OnBackInvokedDispatcher;
+  * is no side button (iOS is set not to lock: tools/fwprep/data.go).
+  */
+ public final class MainActivity extends Activity {
+-    static final String ACTION_MAC_RESTARTED = "dev.idroid.panel.MAC_RESTARTED";
++    static final String ACTION_MAC_RESTARTED = "dev.idroid.panel.fix.MAC_RESTARTED";
+     /** Wait before re-hiding unexpectedly visible bars so transient swipe peeks are not fought. */
+     private static final long IMMERSIVE_REHIDE_DELAY_MS = 2000;
+ 
+diff --git a/app/src/dev/idroid/panel/PhoneDisplay.java b/app/src/dev/idroid/panel/PhoneDisplay.java
+index 7a22c3e..b501416 100644
+--- a/app/src/dev/idroid/panel/PhoneDisplay.java
++++ b/app/src/dev/idroid/panel/PhoneDisplay.java
+@@ -6,7 +6,9 @@ final class PhoneDisplay {
+     static final String PREFS = "phone-display", WIDTH = "points", SCALE = "scale";
+     static final String PIXEL_PERFECT = "pixel-perfect";
+     static final int AUTO = -1;
+-    static final int[] WIDTHS = {320, 346, 390, 406, 460, 520};
++    // 360 pt at 3x is 1080 pixels wide: on 1080 x 2340 (19.5:9) phones such as the Galaxy A56,
++    // the tall-screen height matches the panel's native resolution so iOS does not oversample.
++    static final int[] WIDTHS = {320, 346, 360, 390, 406, 460, 520};
+     private final int shortSide, longSide;
+     final int points, quality, scale, width, height;
+ 
+@@ -69,5 +71,8 @@ final class PhoneDisplay {
+     }
+ 
+     boolean standard() { return width == 1170 && height == 2532; }
++
++    /** Whether the iPhone's resolution is the host panel's, in portrait (the view may still scale it). */
++    boolean nativeFit() { return shortSide > 0 && width == shortSide && height == longSide; }
+     String mode() { return width + "x" + height; }
+ }
+diff --git a/app/src/dev/idroid/panel/SettingsActivity.java b/app/src/dev/idroid/panel/SettingsActivity.java
+index dcbd648..aa2db06 100644
+--- a/app/src/dev/idroid/panel/SettingsActivity.java
++++ b/app/src/dev/idroid/panel/SettingsActivity.java
+@@ -402,7 +402,7 @@ public final class SettingsActivity extends Activity {
+             PhoneDisplay display = Device.phoneDisplay(this, prefs.getInt(PhoneDisplay.WIDTH, 390),
+                     prefs.getInt(PhoneDisplay.SCALE, 3));
+             LinearLayout screen = group(getString(R.string.phone_display));
+-            row(screen, getString(R.string.phone_zoom), getString(R.string.phone_points, display.points),
++            row(screen, getString(R.string.phone_zoom), pointsLabel(display.points),
+                     v -> chooseDisplay(prefs, display, true));
+             row(screen, getString(R.string.phone_quality), qualityLabel(display),
+                     v -> chooseDisplay(prefs, display, false));
+@@ -845,6 +845,12 @@ public final class SettingsActivity extends Activity {
+         }, "delete system files").start();
+     }
+ 
++    /** A width in points, and whether at 3× it is this screen's resolution. */
++    private String pointsLabel(int points) {
++        return getString(Device.phoneDisplay(this, points, 3).nativeFit()
++                ? R.string.phone_points_native : R.string.phone_points, points);
++    }
++
+     /** A backing scale and its pixels; at 2× iOS has no status-bar layout, so the clock is not shown. */
+     private String qualityLabel(PhoneDisplay mode) {
+         if (mode.quality == PhoneDisplay.AUTO) return getString(R.string.phone_quality_auto);
+@@ -859,7 +865,7 @@ public final class SettingsActivity extends Activity {
+         for (int i = 0; i < choices.length; i++) {
+             int n = choices[i];
+             if (n == (zoom ? current.points : current.quality)) checked = i;
+-            labels[i] = zoom ? getString(R.string.phone_points, n)
++            labels[i] = zoom ? pointsLabel(n)
+                     : qualityLabel(Device.phoneDisplay(this, current.points, n));
+         }
+         ui.choose(getString(zoom ? R.string.phone_zoom : R.string.phone_quality), labels, checked, which -> {
+diff --git a/app/src/dev/idroid/panel/SetupActivity.java b/app/src/dev/idroid/panel/SetupActivity.java
+index 836dfcd..029ae94 100644
+--- a/app/src/dev/idroid/panel/SetupActivity.java
++++ b/app/src/dev/idroid/panel/SetupActivity.java
+@@ -40,9 +40,9 @@ public final class SetupActivity extends Activity {
+     private enum Step { WELCOME, DEVICE, GPU, BACKGROUND, FIRMWARE, FIRST_BOOT }
+ 
+     /** An extra: the guide starts at the firmware step (a device whose system Settings deleted). */
+-    static final String FIRMWARE_STEP = "dev.idroid.panel.setup.FIRMWARE";
++    static final String FIRMWARE_STEP = "dev.idroid.panel.fix.setup.FIRMWARE";
+     /** Opens at the GPU step: a boot was refused there being no GPU to draw it (Kernel.gpuRequired). */
+-    static final String GPU_STEP = "dev.idroid.panel.setup.GPU";
++    static final String GPU_STEP = "dev.idroid.panel.fix.setup.GPU";
+ 
+     private Ui ui;
+     private int WHITE, GREY, GREEN, BLUE, AMBER, RED, CARD;  // the palette (Ui), under the names the code reads
+diff --git a/kernel/display_link.h b/kernel/display_link.h
+index 7964f08..273dcb3 100644
+--- a/kernel/display_link.h
++++ b/kernel/display_link.h
+@@ -35,7 +35,7 @@
+ #pragma once
+ #include <stdint.h>
+ 
+-#define IDROID_DISPLAY_LINK_NAME "idroid-display"
++#define IDROID_DISPLAY_LINK_NAME "idroid-display-fix"
+ 
+ enum {
+   kDisplayBuffer = 0x46424449,    // 'IDBF'
+diff --git a/kernel/identity.cpp b/kernel/identity.cpp
+index 25d2fde..3e9578e 100644
+--- a/kernel/identity.cpp
++++ b/kernel/identity.cpp
+@@ -69,10 +69,11 @@ unsigned display_scale() { return g_scale; }
+ 
+ bool configure_display(const char* spec) {
+   if (!phone()) return false;
+-  // PhoneDisplay rounds to even points from the stock aspect through 21:9.
++  // PhoneDisplay rounds to even points from the stock aspect through 21:9. Its WIDTHS are
++  // these (PhoneDisplayTest checks the app side).
+   unsigned w, h, scale;
+   if (sscanf(spec, "%4ux%4u@%1u", &w, &h, &scale) != 3) return false;
+-  for (unsigned points : {320u, 346u, 390u, 406u, 460u, 520u}) {
++  for (unsigned points : {320u, 346u, 360u, 390u, 406u, 460u, 520u}) {
+     if ((scale == 2 || scale == 3) && w == points * scale && h % (2 * scale) == 0 &&
+         h >= 2 * ((points * 422 + 195) / 390) * scale && h <= 2 * ((points * 7 + 3) / 6) * scale) {
+       char mode[32];
+diff --git a/kernel/loader.cpp b/kernel/loader.cpp
+index a356254..3d9936a 100644
+--- a/kernel/loader.cpp
++++ b/kernel/loader.cpp
+@@ -263,7 +263,8 @@ void restore_metal_compositor() {
+ // from the GPU (--gpu-not backboardd: a GPU that draws for the apps alone), the words are
+ // those of fwprep's second file, which has all but the window server's (appsRestoreFile).
+ // With software compositing, idroid-cpu supplies this cache's fallbacks;
+-// for a phone process without Metal, idroid-cpu-apps supplies app fallbacks.
++// for a phone process without Metal, idroid-cpu-apps supplies app fallbacks. idroid-always is
++// for what a system needs with a GPU too (HEVC has no encoder: a wallpaper is saved as PNG/JPEG).
+ // Their terminators keep a short read from installing a partial overlay.
+ void apply_cache_words(const char* host_dir, const char* file) {
+   char p[path::kMax];
+@@ -277,7 +278,8 @@ void apply_cache_words(const char* host_dir, const char* file) {
+   ssize_t n = read(fd, text, sizeof text - 1);
+   close(fd);
+   if (n < 38 || n == sizeof(text) - 1 || memchr(text, 0, n)) return;
+-  if (strcmp(file, "idroid-cpu") == 0 || strcmp(file, "idroid-cpu-apps") == 0) {
++  if (strcmp(file, "idroid-cpu") == 0 || strcmp(file, "idroid-cpu-apps") == 0 ||
++      strcmp(file, "idroid-always") == 0) {
+     if (memcmp(text + n - 4, "end\n", 4) != 0) return;
+     n -= 4;
+   }
+@@ -743,6 +745,7 @@ void map_shared_cache(const char* guest_dir) {
+   if (identity::ios() && (!gpu::present() || gpu::kept_from("backboardd"))) {
+     apply_cache_words(host, "idroid-cpu");
+   }
++  if (identity::ios()) apply_cache_words(host, "idroid-always");
+   g_cache_cpu_apps = needs_cpu_apps();
+   if (g_cache_cpu_apps) apply_cache_words(host, "idroid-cpu-apps");
+   if (identity::phone()) set_counter_rate();
+diff --git a/kernel/proc.cpp b/kernel/proc.cpp
+index b4390fb..bc8e6a1 100644
+--- a/kernel/proc.cpp
++++ b/kernel/proc.cpp
+@@ -22,6 +22,7 @@
+ #include <sys/wait.h>
+ #include <unistd.h>
+ 
++#include <algorithm>
+ #include <atomic>
+ #include <cerrno>
+ #include <chrono>
+@@ -665,11 +666,37 @@ bool is_early_shed_appex(const char* path) {
+          bundle.find("Complication") != std::string_view::npos;
+ }
+ 
++ShedLevels shed_levels(long total_kb) {
++  ShedLevels l{12, 12, 6};
++  if (total_kb <= 0) return l;
++  // Floors in bytes: with a MemTotal of 10 GB or more, 12% and 6% are already above them.
++  constexpr long kOndemandFloorKb = 1200L * 1024, kSevereFloorKb = 600L * 1024;
++  l.ondemand_pct = std::max(l.ondemand_pct, (kOndemandFloorKb * 100 + total_kb - 1) / total_kb);
++  // Kept under the interactive level, so a helper of the page in use goes after Share.appex.
++  l.severe_pct = std::min(l.interactive_pct - 1,
++                          std::max(l.severe_pct, (kSevereFloorKb * 100 + total_kb - 1) / total_kb));
++  return l;
++}
++
++int shed_tier(const char* path, long pct, const ShedLevels& levels) {
++  if (!path) return -1;
++  const std::string_view gp(path);
++  if (gp.find(".appex/") != std::string_view::npos) {
++    if (is_webkit_helper(gp)) return pct < levels.severe_pct ? 1 : -1;
++    if (is_early_shed_appex(path)) return 0;  // on-demand: restarted when asked again
++    return pct < levels.interactive_pct ? 0 : -1;
++  }
++  if (pct < levels.severe_pct && !is_protected_daemon(path) && gp.find(".app/") == std::string_view::npos &&
++      (gp.starts_with("/usr/libexec/") || gp.starts_with("/System/Library/")))
++    return 1;  // a non-core system daemon binary, never an app or protected daemon
++  return -1;
++}
++
+ bool should_shed_tier0(long total_kb, long avail_kb, long swap_total_kb, long swap_free_kb,
+                        int tier0_appex_count) {
+   if (total_kb <= 0) return false;
+   long pct = avail_kb * 100 / total_kb;
+-  if (pct < 12) return true;
++  if (pct < shed_levels(total_kb).ondemand_pct) return true;
+   if (pct >= 35 || tier0_appex_count <= 16) return false;
+   long swap_used_kb = (swap_total_kb > swap_free_kb && swap_free_kb >= 0)
+                           ? (swap_total_kb - swap_free_kb)
+@@ -714,10 +741,11 @@ void shed_under_pressure() {
+   // widget/poster/wallpaper .appex processes when pct < 35 so early shedding and
+   // vm.memory_pressure engage before LMK/kswapd saturation, while keeping interactive
+   // extensions (e.g. Share.appex, Folder.appex) untouched until pct < 12 and WebKit/daemons
+-  // strictly gated on severe (pct < 6).
+-  const bool low_mem = pct < 12;
++  // strictly gated on severe (pct < 6). With less host memory shed_levels() sheds the
++  // on-demand ones whatever their number from 1.2 GB, and WebKit/daemons from 600 MB.
++  const ShedLevels levels = shed_levels(total_kb);
+   int early_appex = 0;
+-  if (!low_mem && pct < 35) {
++  if (pct >= levels.ondemand_pct && pct < 35) {
+     shm::Hold h(g->lock);
+     for (const auto& p : g->procs) {
+       if (!p.used || p.exited || p.host_pid <= 0 || p.pid == 1) continue;
+@@ -727,7 +755,7 @@ void shed_under_pressure() {
+   const bool shed_tier0 = should_shed_tier0(total_kb, avail_kb, swap_total_kb, swap_free_kb, early_appex);
+   g->mem_level = static_cast<int32_t>(shed_tier0 && pct >= 20 ? 20 : pct);
+   if (!shed_tier0) return;
+-  const bool severe = pct < 6;
++  const bool severe = pct < levels.severe_pct;
+ 
+   struct Victim {
+     int32_t pid;
+@@ -741,23 +769,8 @@ void shed_under_pressure() {
+     shm::Hold h(g->lock);
+     for (auto& p : g->procs) {
+       if (!p.used || p.exited || p.host_pid <= 0 || p.pid == 1) continue;
+-      const std::string_view gp(p.path);
+-      int tier;
+-      if (gp.find(".appex/") != std::string_view::npos) {
+-        if (is_webkit_helper(gp)) {
+-          if (!severe) continue;
+-          tier = 1;  // active WebKit helper: only shed under severe memory pressure
+-        } else if (low_mem || is_early_shed_appex(p.path)) {
+-          tier = 0;  // on-demand extension: shed first, restarted when asked again
+-        } else {
+-          continue;  // interactive extension (e.g. Share.appex, Folder.appex): spare above 12%
+-        }
+-      } else if (severe && !is_protected_daemon(p.path) &&
+-               gp.find(".app/") == std::string_view::npos &&
+-               (gp.starts_with("/usr/libexec/") || gp.starts_with("/System/Library/")))
+-        tier = 1;  // a non-core system daemon binary, never an app or protected daemon
+-      else
+-        continue;
++      const int tier = shed_tier(p.path, pct, levels);
++      if (tier < 0) continue;
+       victims[n].pid = p.pid;
+       victims[n].host = p.host_pid;
+       victims[n].tier = tier;
+diff --git a/kernel/proc.h b/kernel/proc.h
+index 5bb739d..d288fb3 100644
+--- a/kernel/proc.h
++++ b/kernel/proc.h
+@@ -95,6 +95,16 @@ bool is_protected_daemon(const char* path);
+ // shed early under ZRAM swap pressure (12-35% MemAvailable) without disrupting interactive
+ // extensions such as Share.appex or Folder.appex.
+ bool is_early_shed_appex(const char* path);
++// MemAvailable% levels for guest shedding: on-demand extensions, interactive extensions,
++// and WebKit/non-core daemons. Below ~10 GB host RAM the first and last rise to byte floors.
++struct ShedLevels {
++  long ondemand_pct;
++  long interactive_pct;
++  long severe_pct;
++};
++ShedLevels shed_levels(long total_kb);
++// Shedding tier (0: extension, 1: WebKit/non-core daemon, -1: keep) for path at MemAvailable pct.
++int shed_tier(const char* path, long pct, const ShedLevels& levels);
+ // Whether tier-0 early-shed .appex extensions should be shed given /proc/meminfo counters
+ // and the current live early-shed .appex count (accounts for Android ZRAM swap pressure).
+ bool should_shed_tier0(long total_kb, long avail_kb, long swap_total_kb, long swap_free_kb,
+diff --git a/scripts/build-apk.sh b/scripts/build-apk.sh
+index 58637cf..d01888f 100755
+--- a/scripts/build-apk.sh
++++ b/scripts/build-apk.sh
+@@ -41,14 +41,14 @@ APKSIGNER="$(tool "$BT/apksigner")"
+ command -v zip >/dev/null || { echo "build-apk.sh: no zip: it packs the APK (install zip, or zip.exe on Windows)"; exit 1; }
+ rm -rf "$O" && mkdir -p "$O/classes" "$O/dex" "$O/gen"
+ "$BT/aapt2" compile --dir app/res -o "$O/res.zip"
+-"$BT/aapt2" link --debug-mode -o "$O/base.apk" -I "$JAR" --manifest app/AndroidManifest.xml --java "$O/gen" \
++"$BT/aapt2" link -o "$O/base.apk" -I "$JAR" --manifest app/AndroidManifest.xml --custom-package dev.idroid.panel --java "$O/gen" \
+   --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" "$O/res.zip"
+ javac --release 8 -Xlint:-options -cp "$JAR" -d "$O/classes" $(find app/src "$O/gen" -name '*.java')
+ # d8 reads a file of its own arguments, which keeps the command line short: where the SDK's
+ # wrapper is a batch file, the shell hands it to cmd.exe, which limits what a command line
+ # may carry, and the app's classes are more than that.
+ find "$O/classes" -name '*.class' > "$O/dex-args.txt"
+-"$D8" --lib "$JAR" --min-api 26 --output "$O/dex" "@$O/dex-args.txt"
++"$D8" --release --lib "$JAR" --min-api 26 --output "$O/dex" "@$O/dex-args.txt"
+ (cd "$O/dex" && zip -q -j ../base.apk classes.dex)
+ mkdir -p "$O/lib/arm64-v8a"
+ cp build/android/ikernel "$O/lib/arm64-v8a/libikernel.so"
+@@ -186,10 +186,11 @@ fi
+ mkdir -p "$O/assets" && cp LICENSE "$O/assets/LICENSE"
+ (cd "$O" && zip -q base.apk assets/LICENSE)
+ "$BT/zipalign" -f 4 "$O/base.apk" "$O/aligned.apk"
+-# One signing key for every build, so a new build installs over the last one.
+-KS=build/debug.keystore
+-[ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass android -keypass android -alias debug -keyalg RSA \
+-  -keysize 2048 -validity 10000 -dname "CN=iDroid debug" >/dev/null 2>&1
+-"$APKSIGNER" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android --out "$O/idroid.apk" "$O/aligned.apk"
+-ls -l "$O/idroid.apk"
++# Dedicated release signing key for parallel iDroid Fix builds.
++KS=build/idroid-fix-release.keystore
++[ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storetype PKCS12 -storepass idroidfix -keypass idroidfix -alias idroid-fix -keyalg RSA \
++  -keysize 2048 -validity 10000 -dname "CN=iDroid Fix Release, O=iDroid Fix" >/dev/null 2>&1
++"$APKSIGNER" sign --ks "$KS" --ks-pass pass:idroidfix --key-pass pass:idroidfix --ks-key-alias idroid-fix --out "$O/idroid-fix-release.apk" "$O/aligned.apk"
++"$APKSIGNER" verify --verbose "$O/idroid-fix-release.apk" >/dev/null
++ls -l "$O/idroid-fix-release.apk"
+ echo "build-apk.sh: version $VERSION_NAME ($VERSION_CODE)"
+diff --git a/tests/android/GpuDriverTest.java b/tests/android/GpuDriverTest.java
+index 457a3a3..b448d20 100644
+--- a/tests/android/GpuDriverTest.java
++++ b/tests/android/GpuDriverTest.java
+@@ -66,17 +66,17 @@ public class GpuDriverTest {
+         File isp = new File(home, "root/System/Library/MediaCapture/ISP.mediacapture");
+         try {
+             List<String> expected = new java.util.ArrayList<>(Arrays.asList(
+-                    "--gpu", "@dev.idroid.panel.gpu", "--gpu-only", "MercuryPosterExtension",
++                    "--gpu", "@dev.idroid.panel.fix.gpu", "--gpu-only", "MercuryPosterExtension",
+                     "--gpu-only", "CollectionsPoster"));
+             if (!Gpu.serviceOptions(home, true, true).equals(expected)) throw new AssertionError("no ISP");
+-            List<String> noCapture = Arrays.asList("--gpu", "@dev.idroid.panel.gpu",
++            List<String> noCapture = Arrays.asList("--gpu", "@dev.idroid.panel.fix.gpu",
+                     "--gpu-not", "cameracaptured");
+             if (!Gpu.serviceOptions(home, false, true).equals(noCapture)) throw new AssertionError("no ISP, full");
+             Files.createDirectories(isp.getParentFile().toPath());
+             Files.createFile(isp.toPath());
+             if (!Gpu.serviceOptions(home, true, false).equals(expected)) throw new AssertionError("off, restricted");
+             if (!Gpu.serviceOptions(home, false, false).equals(noCapture)) throw new AssertionError("off, full");
+-            if (!Gpu.serviceOptions(home, false, true).equals(Arrays.asList("--gpu", "@dev.idroid.panel.gpu")))
++            if (!Gpu.serviceOptions(home, false, true).equals(Arrays.asList("--gpu", "@dev.idroid.panel.fix.gpu")))
+                 throw new AssertionError("on again, full");
+             expected.addAll(Arrays.asList("--gpu-only", "cameracaptured"));
+             if (!Gpu.serviceOptions(home, true, true).equals(expected)) throw new AssertionError("ISP preview");
+diff --git a/tests/android/MacDesktopTest.java b/tests/android/MacDesktopTest.java
+index ae8eb43..7daffac 100644
+--- a/tests/android/MacDesktopTest.java
++++ b/tests/android/MacDesktopTest.java
+@@ -98,13 +98,13 @@ public final class MacDesktopTest {
+         cfg.hostOs = MacDesktop.HostOs.MACOS;
+         cfg.forwardAudio = true;
+         checkEq(MacDesktop.buildCommand(cfg, 1080, 2400, 420, 35),
+-                "scrcpy --new-display=1920x1080/160 --start-app=dev.idroid.panel --no-vd-system-decorations --fullscreen --keyboard=uhid --mouse=uhid --video-bit-rate=24M --shortcut-mod=ralt --stay-awake",
++                "scrcpy --new-display=1920x1080/160 --start-app=dev.idroid.panel.fix --no-vd-system-decorations --fullscreen --keyboard=uhid --mouse=uhid --video-bit-rate=24M --shortcut-mod=ralt --stay-awake",
+                 "macOS VIRTUAL_UHID");
+ 
+         cfg.hostOs = MacDesktop.HostOs.WINDOWS;
+         cfg.forwardAudio = false;
+         checkEq(MacDesktop.buildCommand(cfg, 1080, 2400, 420, 35),
+-                "scrcpy.exe --new-display=1920x1080/160 --start-app=dev.idroid.panel --no-vd-system-decorations --fullscreen --keyboard=uhid --mouse=uhid --video-bit-rate=24M --shortcut-mod=rctrl --stay-awake --no-audio",
++                "scrcpy.exe --new-display=1920x1080/160 --start-app=dev.idroid.panel.fix --no-vd-system-decorations --fullscreen --keyboard=uhid --mouse=uhid --video-bit-rate=24M --shortcut-mod=rctrl --stay-awake --no-audio",
+                 "Windows VIRTUAL_UHID no-audio");
+ 
+         cfg.hostOs = MacDesktop.HostOs.LINUX;
+@@ -123,7 +123,7 @@ public final class MacDesktopTest {
+         cfg.mode = MacDesktop.Mode.VIRTUAL_SDK;
+         cfg.forwardAudio = false;
+         checkEq(MacDesktop.buildCommand(cfg, 1080, 2400, 420, 29),
+-                "scrcpy --new-display=1920x1080/160 --start-app=dev.idroid.panel --no-vd-system-decorations --fullscreen --video-bit-rate=24M --shortcut-mod=rctrl --stay-awake",
++                "scrcpy --new-display=1920x1080/160 --start-app=dev.idroid.panel.fix --no-vd-system-decorations --fullscreen --video-bit-rate=24M --shortcut-mod=rctrl --stay-awake",
+                 "Linux VIRTUAL_SDK API 29 omits --no-audio");
+ 
+         cfg.mode = MacDesktop.Mode.MIRROR_SDK;
+diff --git a/tools/fwprep/cache.go b/tools/fwprep/cache.go
+index 46544d6..7bacb07 100644
+--- a/tools/fwprep/cache.go
++++ b/tools/fwprep/cache.go
+@@ -50,6 +50,7 @@ type codePatch struct {
+ 	padCPU      bool   // CPU overlay target verified on the pad as well as the phone
+ 	cpuSubcache string // when set, validate here and apply privately on the CPU only
+ 	cpuApp      bool   // gate on the app's Metal device, not the window server's
++	always      bool   // apply privately on iOS with or without a GPU (alwaysFile), with cpuSubcache
+ 	phone       bool   // only on the known phone cache, plus the known pad if alsoPad
+ 	alsoPad     bool   // the same target verified in padCacheUUID
+ 	addr        uint64
+@@ -153,10 +154,27 @@ var codePatches = []codePatch{
+ 	{addr: 0x1B409055C, cpuSubcache: ".13", sum: "bcd421e838a0c4da10dfe6fbc5722e0402ce81a3eac35dee0ded37210d008096",
+ 		words: []uint32{branch(0x1B409055C, 0x1B40E8F5C)}},
+ 	// PRSCodableImage: use UTTypePNG instead of UTTypeHEIC for a new bitmap.
+-	// HEVC encoding fails with -12782, leaving Settings with no image to decode.
++	// HEVC encoding fails with -12782, leaving Settings with no image to decode: "Unable to
++	// Save Wallpaper" from a photo, GPU or not. Same target in the iPad's cache.
+ 	// adrp/add x8, UTTypePNG (0x1E0BDCCE0), before the existing load.
+-	{addr: 0x1C60B3DC0, cpuSubcache: ".17", sum: "4eef8fc7e52ca4aff89ea1862559cc88a4908aee046a2c448b11deb7391ecec6",
++	{addr: 0x1C60B3DC0, cpuSubcache: ".17", always: true, padCPU: true, sum: "4eef8fc7e52ca4aff89ea1862559cc88a4908aee046a2c448b11deb7391ecec6",
+ 		words: []uint32{0xB00D5948, 0x91338108}},
++	// +[PFParallaxAssetResource saveImage:toURL:error:] (PhotosFormats): a poster made from a photo
++	// archives its proxy image as HEIC, and HEVC encoding fails with -12782 here: "Unable to Save
++	// Wallpaper". The type comes from UTTypeHEIC's GOT slot (adrp x8; ldr x8, [x8, #0xe70]) and
++	// the next word loads it; take UTTypePNG (0x1E0BDCCE0) in its place. The reader,
++	// +newImageWithContentsOfURL:error:, makes its image source without a type. Same bytes in
++	// the iPad's cache.
++	{addr: 0x1B41A920C, cpuSubcache: ".13", always: true, padCPU: true, sum: "39e9f2c633039210f1a9ed75fe9b8232433a482b26be3fbf11b42dedd3c7b2a8",
++		words: []uint32{0xF0165188, 0x91338108}},
++	// PFFigEncodeCVPixelBufferToData and ...ToURL (PhotosFormats): the layer stack's matte and
++	// background are encoded as HEIF with the 'hvc1' codec, which fails here (-12782, "Failed to
++	// write layer stack"). Take the 'jpeg' codec constant (0x1E5AEA7A0, the one
++	// PFFigJPEGDataFromImage uses) in place of 'hvc1' (0x1E5AEA800): add x8, x8, #0x7a0.
++	{addr: 0x1B41B2820, cpuSubcache: ".13", always: true, padCPU: true, sum: "1239d82441fbff8dac609ced4f401f6f5aba694f4442a062fb46c0ca8a689db0",
++		words: []uint32{0x911E8108}},
++	{addr: 0x1B41B2640, cpuSubcache: ".13", always: true, padCPU: true, sum: "1239d82441fbff8dac609ced4f401f6f5aba694f4442a062fb46c0ca8a689db0",
++		words: []uint32{0x911E8108}},
+ 	// WeatherUI: WeatherConditionBackgroundModel.canShowAnimatedBackground
+ 	// takes its disabled path. Weather keeps the gradient instead of submitting
+ 	// a VFXLoadRequest. Removal requests still reach executeRequests: after
+@@ -838,6 +856,10 @@ const padCacheUUID = "a9b5c49dec3a39079f126fb734da05a1"
+ const cpuFile = "idroid-cpu"
+ const cpuAppsFile = "idroid-cpu-apps"
+ 
++// For what a system needs with a GPU as well: the patches ikernel makes in each process's own
++// copy of the cache on iOS, whatever draws the window server (kernel/loader.cpp).
++const alwaysFile = "idroid-always"
++
+ // Also runs on an existing install from fwprep job. Only read the
+ // subcaches the overlay uses, and never rebase or modify them.
+ func saveCPUOverlay(dir string) error {
+@@ -857,9 +879,21 @@ func saveCPUOverlay(dir string) error {
+ 		return nil
+ 	}
+ 	if id == phoneCacheUUID {
+-		return errors.Join(saveCPUFile(main, dir, id, cpuFile), saveCPUFile(main, dir, id, cpuAppsFile))
++		return errors.Join(saveCPUFile(main, dir, id, cpuFile), saveCPUFile(main, dir, id, cpuAppsFile),
++			saveCPUFile(main, dir, id, alwaysFile))
++	}
++	return errors.Join(saveCPUFile(main, dir, id, cpuFile), saveCPUFile(main, dir, id, alwaysFile))
++}
++
++// The file a patch with cpuSubcache goes to.
++func overlayFile(p codePatch) string {
++	switch {
++	case p.always:
++		return alwaysFile
++	case p.cpuApp:
++		return cpuAppsFile
+ 	}
+-	return saveCPUFile(main, dir, id, cpuFile)
++	return cpuFile
+ }
+ 
+ func saveCPUFile(main, dir, id, name string) error {
+@@ -867,7 +901,7 @@ func saveCPUFile(main, dir, id, name string) error {
+ 	var out strings.Builder
+ 	fmt.Fprintf(&out, "uuid %s\n", id)
+ 	for _, p := range codePatches {
+-		if p.cpuSubcache == "" || (id == padCacheUUID && !p.padCPU) || p.cpuApp != (name == cpuAppsFile) {
++		if p.cpuSubcache == "" || (id == padCacheUUID && !p.padCPU) || overlayFile(p) != name {
+ 			continue
+ 		}
+ 		if err := checkCPUCode(main+p.cpuSubcache, p); err != nil {
+diff --git a/tools/fwprep/cache_test.go b/tools/fwprep/cache_test.go
+index e1303c5..a012861 100644
+--- a/tools/fwprep/cache_test.go
++++ b/tools/fwprep/cache_test.go
+@@ -674,6 +674,7 @@ func TestCPUOverlay(t *testing.T) {
+ 		{cpuSubcache: ".36", addr: 0x10040, sum: hex.EncodeToString(sum[:]), words: []uint32{0x11110000}},
+ 		{cpuSubcache: ".17", padCPU: true, addr: 0x30040, sum: hex.EncodeToString(sum[:]), words: []uint32{0x22220000}},
+ 		{cpuSubcache: ".28", cpuApp: true, addr: 0x40040, sum: hex.EncodeToString(sum[:]), words: []uint32{0x33330000}},
++		{cpuSubcache: ".36", always: true, padCPU: true, addr: 0x10040, sum: hex.EncodeToString(sum[:]), words: []uint32{0x44440000}},
+ 	}
+ 	activePatches = codePatches
+ 	unchanged := slices.Clone(b)
+@@ -706,6 +707,10 @@ func TestCPUOverlay(t *testing.T) {
+ 		if err != nil || string(got) != "uuid "+phoneCacheUUID+"\n40040 33330000\nend\n" {
+ 			t.Fatalf("bad CPU app file %q, %v", got, err)
+ 		}
++		got, err = os.ReadFile(filepath.Join(dir, alwaysFile))
++		if err != nil || string(got) != "uuid "+phoneCacheUUID+"\n10040 44440000\nend\n" {
++			t.Fatalf("bad always file %q, %v", got, err)
++		}
+ 	}
+ 	write(main+".17", b)
+ 	if saveCPUOverlay(dir) == nil {
+@@ -735,6 +740,9 @@ func TestCPUOverlay(t *testing.T) {
+ 	if _, err := os.Stat(apps); !os.IsNotExist(err) {
+ 		t.Fatal("app overlay written for pad UUID")
+ 	}
++	if got, err := os.ReadFile(filepath.Join(dir, alwaysFile)); err != nil || string(got) != "uuid "+padCacheUUID+"\n10040 44440000\nend\n" {
++		t.Fatalf("pad must get the always patches verified for it: %q, %v", got, err)
++	}
+ 	le.PutUint64(b[0x40:], 0x30000)
+ 	write(main+".17", b)
+ 	if saveCPUOverlay(dir) == nil {
