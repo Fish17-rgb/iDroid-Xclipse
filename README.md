@@ -1,7 +1,7 @@
 iDroid for Samsung
 
 iDroid for Samsung is a specialized fork of the iDroid project, focused on porting, optimizing, and running custom Android builds on Samsung devices.
-While the original iDroid project pioneered running Android on non-standard hardware, this fork adapts the architecture, kernel patches, and hardware abstraction layers (HAL) specifically for Samsung’s proprietary hardware ecosystems—including Exynos and Snapdragon variants.
+While the original iDroid project pioneered running Android on non-standard hardware, this fork adapts the architecture, kernel patches, and hardware abstraction layers (HAL) specifically for Samsung’s proprietary hardware ecosystems—including only Exynos variants.
 
 
 
