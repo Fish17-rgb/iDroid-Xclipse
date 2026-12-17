@@ -26,4 +26,4 @@ Credits & Acknowledgments
 
 • The original iDroid Project team for laying the foundation.
 
-• All contributors and testers keeping Samsung devices alive.
+• All contributors and testers
