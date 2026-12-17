@@ -9,7 +9,7 @@ This version is optimized for exynos chip and especially for the Xclipse GPU.
 
 Supported Devices
 
-• [needs to be an exynos chip]
+• [needs to be an exynos chip for the better experience]
 
 
 Contributing
